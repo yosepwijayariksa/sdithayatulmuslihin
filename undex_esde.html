@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD IT Hayatul Muslihin | Generasi Qurani & Digital</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="SD IT Hayatul Muslihin - Sekolah Dasar Islam Terpadu modern dengan kurikulum integrasi Islam, Teknologi, dan Karakter di Cisaat, Sukabumi.">
+    <meta name="keywords" content="SD IT, Sekolah Islam, Sekolah Modern, Tahfidz, Coding for Kids, Robotik, SD IT Sukabumi">
+    <meta property="og:title" content="SD IT Hayatul Muslihin - Membentuk Generasi Emas">
+    <meta property="og:description" content="Pendidikan Islam masa depan dengan fasilitas modern dan nilai Qurani di Cisaat, Sukabumi.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&q=80">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        secondary: {
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        accent: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Styles -->
+    <style>
+        [v-cloak] { display: none; }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.4) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        .dark .glass-card {
+            background: linear-gradient(135deg, rgba(30,41,59,0.9) 0%, rgba(15,23,42,0.8) 100%);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #047857;
+        }
+
+        .loader-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out;
+        }
+        .dark .loader-wrapper {
+            background: #0f172a;
+        }
+        
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .bar {
+            width: 4px;
+            background: #059669;
+            border-radius: 2px;
+            animation: sound 0ms -800ms linear infinite alternate;
+            transition: height 0.1s ease;
+            height: 5px;
+        }
+        .playing .bar {
+            animation-duration: 400ms;
+        }
+        @keyframes sound {
+            0% { height: 5px; opacity: 0.5; }
+            100% { height: 20px; opacity: 1; }
+        }
+
+        /* FIX: YouTube Player visible but tiny (1x1) & almost transparent to bypass browser mute policy */
+        #youtube-player {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0.01; /* Almost invisible but technically visible */
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-dark-bg transition-colors duration-300 overflow-x-hidden">
+
+    <div id="app" v-cloak>
+        
+        <!-- BISMILLAH SPLASH SCREEN -->
+        <div v-if="showSplash" class="fixed inset-0 z-[9999] bg-gradient-to-br from-primary-900 to-slate-900 flex flex-col items-center justify-center text-white text-center px-6 transition-opacity duration-700">
+            <div class="mb-8 relative">
+                <div class="absolute inset-0 bg-primary-500 blur-3xl opacity-20 rounded-full animate-pulse"></div>
+                <i data-lucide="moon" class="w-24 h-24 text-primary-400 relative z-10"></i>
+            </div>
+            <h1 class="font-arabic text-4xl md:text-6xl mb-4 text-accent-400">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</h1>
+            <p class="text-lg text-primary-100 mb-10 max-w-md opacity-90">
+                "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang."
+            </p>
+            <button @click="enterSite" class="px-8 py-3 bg-primary-600 hover:bg-primary-500 text-white rounded-full font-bold shadow-lg shadow-primary-500/40 transform hover:scale-105 transition-all flex items-center gap-2">
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                Masuk Website
+            </button>
+        </div>
+
+        <!-- Loading Screen (Internal) -->
+        <div class="loader-wrapper" v-if="loading && !showSplash">
+            <div class="flex flex-col items-center">
+                <div class="w-16 h-16 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <h2 class="text-2xl font-bold text-primary-600 font-arabic">SD IT Hayatul Muslihin</h2>
+                <p class="text-sm text-slate-500 animate-pulse">Memuat Konten...</p>
+            </div>
+        </div>
+
+        <!-- Scroll Progress Bar -->
+        <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-primary-500 to-secondary-500 z-50 transition-all duration-100" :style="{ width: scrollPercent + '%' }"></div>
+
+        <!-- Navbar -->
+        <nav class="fixed w-full z-40 transition-all duration-300" :class="scrolled ? 'glass py-3 shadow-lg' : 'py-5 bg-transparent'">
+            <div class="container mx-auto px-6 flex justify-between items-center">
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:rotate-12 transition-transform">
+                        IT
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold tracking-tight leading-none text-slate-800 dark:text-white">SD IT <span class="text-primary-600">Hayatul Muslihin</span></span>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Islami & Modern</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-8 font-medium text-sm">
+                    <a v-for="item in menuItems" :key="item" :href="item.link" class="hover:text-primary-600 transition-colors relative group">
+                        {{ item.name }}
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all group-hover:w-full"></span>
+                    </a>
+                    <button @click="toggleTheme" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i :data-lucide="isDark ? 'sun' : 'moon'" class="w-5 h-5"></i>
+                    </button>
+                    <a href="#ppdb" class="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-500 text-white rounded-full shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 hover:-translate-y-0.5 transition-all text-sm font-semibold">
+                        Daftar PPDB
+                    </a>
+                </div>
+
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2">
+                    <i :data-lucide="mobileMenuOpen ? 'x' : 'menu'" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div v-if="mobileMenuOpen" class="md:hidden absolute top-full left-0 w-full glass border-t border-slate-200 dark:border-slate-700 p-4 flex flex-col gap-4 animate-[fadeIn_0.3s_ease-out]">
+                <a v-for="item in menuItems" :key="item" :href="item.link" @click="mobileMenuOpen = false" class="block py-2 hover:text-primary-600">{{ item.name }}</a>
+                <button @click="toggleTheme" class="flex items-center gap-2 py-2">
+                    <i :data-lucide="isDark ? 'sun' : 'moon'" class="w-5 h-5"></i> {{ isDark ? 'Light Mode' : 'Dark Mode' }}
+                </button>
+            </div>
+        </nav>
+
+        <!-- Audio Controller -->
+        <div class="fixed bottom-24 md:bottom-8 left-8 z-40 flex items-center gap-3">
+            <button @click="toggleAudio" class="w-12 h-12 rounded-full glass flex items-center justify-center text-primary-600 hover:scale-110 transition-transform shadow-lg group">
+                <i :data-lucide="isPlaying ? 'volume-2' : 'volume-x'" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-end gap-1 h-5 overflow-hidden" :class="{ 'playing': isPlaying }">
+                <div class="bar" style="animation-delay: -100ms"></div>
+                <div class="bar" style="animation-delay: -200ms"></div>
+                <div class="bar" style="animation-delay: -50ms"></div>
+                <div class="bar" style="animation-delay: -300ms"></div>
+            </div>
+            
+            <!-- Bismillah Short Audio -->
+            <audio id="bismillahPlayer" preload="auto">
+                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"> 
+            </audio>
+
+            <!-- Hidden YouTube Player for Backsound -->
+            <div id="youtube-player"></div>
+        </div>
+
+        <!-- Hero Section -->
+        <header class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+            <div id="canvas-container"></div>
+            
+            <div class="absolute top-0 -left-4 w-72 h-72 bg-primary-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob dark:mix-blend-screen"></div>
+            <div class="absolute top-0 -right-4 w-72 h-72 bg-secondary-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000 dark:mix-blend-screen"></div>
+            
+            <div class="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+                <div class="text-center md:text-left space-y-6 reveal-text">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-semibold text-primary-600 dark:text-primary-400 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        PPDB Tahun Ajaran 2025/2026 Dibuka
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-bold leading-tight">
+                        Membentuk Generasi <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-secondary-500">Qurani</span>, Cerdas & Berakhlak Mulia
+                    </h1>
+                    <p class="text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto md:mx-0">
+                        SD IT Hayatul Muslihin mengintegrasikan pendidikan Islam, teknologi modern, dan karakter unggul di Cisaat, Sukabumi untuk masa depan anak.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-4">
+                        <a href="#ppdb" class="px-8 py-4 bg-primary-600 text-white rounded-xl font-bold shadow-lg shadow-primary-600/30 hover:bg-primary-700 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                            Daftar Sekarang <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                        <button class="px-8 py-4 glass text-slate-700 dark:text-white rounded-xl font-bold hover:bg-white/50 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i> Virtual Tour
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden md:block"></div>
+            </div>
+            
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce text-slate-400">
+                <span class="text-xs tracking-widest uppercase">Scroll</span>
+                <i data-lucide="chevron-down" class="w-6 h-6"></i>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="py-10 relative -mt-20 z-20">
+            <div class="container mx-auto px-4">
+                <div class="glass-card rounded-3xl p-8 grid grid-cols-2 md:grid-cols-4 gap-8 shadow-2xl">
+                    <div v-for="stat in stats" :key="stat.label" class="text-center group">
+                        <div class="text-4xl font-bold text-primary-600 mb-2 counter-anim" :data-target="stat.value">0</div>
+                        <div class="text-sm font-medium text-slate-500 dark:text-slate-400 group-hover:text-primary-500 transition-colors">{{ stat.label }}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profil Section -->
+        <section id="profil" class="py-24 relative overflow-hidden">
+            <div class="container mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+                <div class="relative reveal-on-scroll">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-primary-500 to-secondary-500 rounded-2xl transform rotate-3 opacity-20"></div>
+                    <img src="https://images.unsplash.com/photo-1596436889106-be35e843f974?auto=format&fit=crop&q=80&w=800" alt="Kegiatan Belajar" class="relative rounded-2xl shadow-2xl w-full object-cover h-[500px] hover:scale-[1.02] transition-transform duration-500">
+                    <div class="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 p-6 rounded-xl shadow-xl max-w-xs hidden md:block">
+                        <p class="font-arabic text-2xl text-primary-600 mb-2">وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ</p>
+                        <p class="text-xs text-slate-500 italic">"Dan Aku tidak menciptakan jin dan manusia melainkan supaya mereka menyembah-Ku." (QS. Adz-Dzariyat: 56)</p>
+                    </div>
+                </div>
+                <div class="reveal-on-scroll">
+                    <h4 class="text-primary-600 font-bold tracking-wider uppercase mb-2">Tentang Kami</h4>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6">Mewujudkan Pendidikan Islam yang <span class="text-secondary-500">Relevan</span> & <span class="text-accent-500">Futuristik</span></h2>
+                    <p class="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
+                        SD IT Hayatul Muslihin hadir sebagai jawaban atas tantangan pendidikan di era digital di Sukabumi. Kami tidak hanya mengajarkan baca tulis, tetapi menanamkan adab, teknologi, dan kemandirian.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div v-for="(val, idx) in values" :key="idx" class="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 shrink-0">
+                                <i :data-lucide="val.icon" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">{{ val.title }}</h3>
+                                <p class="text-sm text-slate-500">{{ val.desc }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Program Unggulan -->
+        <section id="program" class="py-24 bg-slate-100 dark:bg-slate-900/50 relative">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
+                    <span class="text-primary-600 font-bold tracking-wider uppercase text-sm">Kurikulum Terintegrasi</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-4">Program Unggulan</h2>
+                    <p class="text-slate-500">Menggabungkan kurikulum nasional dan nilai-nilai Islam dengan sentuhan teknologi modern.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div v-for="prog in programs" :key="prog.title" class="glass-card p-8 rounded-2xl hover:-translate-y-2 transition-transform duration-300 group cursor-pointer border-t-4 border-transparent hover:border-primary-500 reveal-on-scroll">
+                        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-500 to-secondary-600 text-white flex items-center justify-center mb-6 shadow-lg group-hover:rotate-6 transition-transform">
+                            <i :data-lucide="prog.icon" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 group-hover:text-primary-600 transition-colors">{{ prog.title }}</h3>
+                        <p class="text-slate-500 text-sm mb-4">{{ prog.desc }}</p>
+                        <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-2">
+                            <li v-for="feat in prog.features" :key="feat" class="flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-primary-500"></i> {{ feat }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fasilitas -->
+        <section id="fasilitas" class="py-24">
+            <div class="container mx-auto px-6">
+                <div class="flex justify-between items-end mb-12 reveal-on-scroll">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold mb-2">Fasilitas Sekolah</h2>
+                        <p class="text-slate-500">Lingkungan belajar yang nyaman dan mendukung.</p>
+                    </div>
+                    <!-- UPDATE: Link Google Maps -->
+                    <a href="https://www.google.com/maps/search/Madrasah%20Hayatul%20Muslihin/@-6.90591786,106.90240018,17z?hl=en" target="_blank" class="hidden md:flex items-center gap-2 text-primary-600 font-semibold hover:gap-3 transition-all">
+                        Lihat Denah Lengkap <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <div class="flex overflow-x-auto gap-6 pb-8 snap-x snap-mandatory hide-scrollbar">
+                    <div v-for="fac in facilities" :key="fac.name" class="min-w-[300px] md:min-w-[350px] h-[400px] relative rounded-2xl overflow-hidden group snap-center shadow-lg reveal-on-scroll">
+                        <img :src="fac.img" :alt="fac.name" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80"></div>
+                        <div class="absolute bottom-0 left-0 p-6 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white mb-3">
+                                <i :data-lucide="fac.icon" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white">{{ fac.name }}</h3>
+                            <p class="text-slate-300 text-sm mt-1 opacity-0 group-hover:opacity-100 transition-opacity delay-100">Fasilitas standar internasional untuk kenyamanan siswa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Galeri -->
+        <section class="py-24 bg-slate-900 text-white">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px]">
+                    <div v-for="(img, idx) in gallery" :key="idx" 
+                         class="rounded-xl overflow-hidden relative group cursor-zoom-in"
+                         :class="img.span">
+                        <img :src="img.src" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-hover:rotate-1">
+                        <div class="absolute inset-0 bg-primary-600/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <i data-lucide="maximize" class="text-white w-8 h-8"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PPDB Section -->
+        <section id="ppdb" class="py-24 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-1/2 h-full bg-primary-600/5 skew-x-12 z-0"></div>
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="glass-card rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row reveal-on-scroll">
+                    <div class="md:w-1/2 p-10 md:p-16 bg-gradient-to-br from-primary-600 to-primary-800 text-white">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-6">Pendaftaran Peserta Didik Baru</h2>
+                        <p class="text-primary-100 mb-8">Bergabunglah dengan keluarga besar SD IT Hayatul Muslihin. Kuota terbatas untuk menjaga kualitas pendidikan.</p>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center font-bold">1</div>
+                                <div>
+                                    <h4 class="font-bold">Isi Formulir</h4>
+                                    <p class="text-xs text-primary-200">Lengkapi data diri calon siswa secara online.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center font-bold">2</div>
+                                <div>
+                                    <h4 class="font-bold">Verifikasi Data</h4>
+                                    <p class="text-xs text-primary-200">Admin akan memverifikasi data yang dikirim.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center font-bold">3</div>
+                                <div>
+                                    <h4 class="font-bold">Tes & Wawancara</h4>
+                                    <p class="text-xs text-primary-200">Melakukan tes akademik dan bacaan Al-Qur'an.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2 p-10 md:p-16 bg-white dark:bg-slate-800">
+                        <form @submit.prevent="submitForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Anak</label>
+                                <input type="text" v-model="form.name" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all" placeholder="Contoh: Muhammad Fatih">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">NISN</label>
+                                    <input type="number" v-model="form.nisn" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-primary-500 outline-none transition-all" placeholder="Nomor NISN">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin</label>
+                                    <select v-model="form.gender" class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-primary-500 outline-none transition-all">
+                                        <option value="L">Laki-laki</option>
+                                        <option value="P">Perempuan</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Asal TK/RA</label>
+                                <input type="text" v-model="form.origin" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-primary-500 outline-none transition-all" placeholder="Nama TK sebelumnya">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">No. WhatsApp Orang Tua</label>
+                                <input type="tel" v-model="form.phone" required class="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent focus:ring-2 focus:ring-primary-500 outline-none transition-all" placeholder="0812xxxx">
+                            </div>
+                            <button type="submit" :disabled="isSubmitting" class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex justify-center items-center gap-2 mt-4">
+                                <span v-if="isSubmitting">Mengirim...</span>
+                                <span v-else>Kirim Pendaftaran</span>
+                                <i data-lucide="send" class="w-4 h-4" v-if="!isSubmitting"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="footer" class="bg-slate-900 text-white pt-20 pb-10 border-t border-slate-800">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-4 gap-12 mb-16">
+                    <div class="col-span-1 md:col-span-2">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-xl flex items-center justify-center text-white font-bold">IT</div>
+                            <h3 class="text-2xl font-bold">SD IT Hayatul Muslihin</h3>
+                        </div>
+                        <p class="text-slate-400 max-w-sm mb-6">Membangun peradaban melalui pendidikan Islam yang rahmatan lil 'alamin berbasis teknologi dan akhlakul karimah di Cisaat, Sukabumi.</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 transition-colors"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold mb-6">Tautan Cepat</h4>
+                        <ul class="space-y-3 text-slate-400">
+                            <li><a href="#" class="hover:text-primary-400 transition-colors">Profil Sekolah</a></li>
+                            <li><a href="#" class="hover:text-primary-400 transition-colors">Guru & Staff</a></li>
+                            <li><a href="#" class="hover:text-primary-400 transition-colors">Ekstrakurikuler</a></li>
+                            <li><a href="#" class="hover:text-primary-400 transition-colors">Berita & Artikel</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold mb-6">Kontak Kami</h4>
+                        <ul class="space-y-4 text-slate-400">
+                            <li class="flex gap-3">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-primary-500"></i>
+                                <span>Jl. Sukaresmi, Cisaat, Sukabumi Regency, West Java 43152</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <i data-lucide="phone" class="w-5 h-5 text-primary-500"></i>
+                                <span>(0266) 123-4567</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <i data-lucide="mail" class="w-5 h-5 text-primary-500"></i>
+                                <span>info@sdit-hayatul-muslihin.sch.id</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
+                    &copy; 2024 SD IT Hayatul Muslihin. All rights reserved. Designed for Future Education.
+                </div>
+            </div>
+        </footer>
+
+        <!-- WhatsApp Float -->
+        <a href="https://wa.me/628111549669?text=Halo%20Admin%20SD%20IT%20Hayatul%20Muslihin,%20saya%20ingin%20mendapatkan%20informasi%20PPDB." target="_blank" class="fixed bottom-6 right-6 z-50 bg-green-500 text-white p-4 rounded-full shadow-2xl hover:bg-green-600 hover:scale-110 transition-all flex items-center justify-center group animate-pulse-slow">
+            <i data-lucide="message-circle" class="w-8 h-8 fill-white"></i>
+            <span class="absolute right-14 bg-white text-slate-800 text-xs font-bold py-2 px-4 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                Chat WhatsApp
+            </span>
+        </a>
+
+        <!-- Toast Notification -->
+        <div class="fixed top-24 right-6 z-50 transform transition-all duration-300" :class="showToast ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'">
+            <div class="bg-white dark:bg-slate-800 border-l-4 border-primary-500 shadow-2xl p-4 rounded-md flex items-center gap-3 w-80">
+                <i data-lucide="check-circle" class="w-6 h-6 text-primary-500"></i>
+                <div>
+                    <h4 class="font-bold text-sm text-slate-800 dark:text-white">Berhasil!</h4>
+                    <p class="text-xs text-slate-500">Data pendaftaran telah terkirim.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const { createApp, ref, onMounted, nextTick } = Vue;
+
+        // Global Variable for YouTube Player
+        let ytPlayer;
+
+        createApp({
+            setup() {
+                // State
+                const loading = ref(true);
+                const showSplash = ref(true); 
+                const mobileMenuOpen = ref(false);
+                const isDark = ref(false);
+                const scrolled = ref(false);
+                const scrollPercent = ref(0);
+                const isPlaying = ref(false);
+                const showToast = ref(false);
+                const isSubmitting = ref(false);
+
+                // Form Data
+                const form = ref({
+                    name: '',
+                    nisn: '',
+                    gender: 'L',
+                    origin: '',
+                    phone: ''
+                });
+
+                // Data Content
+                const menuItems = [
+                    { name: 'Beranda', link: '#' },
+                    { name: 'Profil', link: '#profil' },
+                    { name: 'Program', link: '#program' },
+                    { name: 'Fasilitas', link: '#fasilitas' },
+                    { name: 'Kontak', link: '#footer' },
+                ];
+
+                const stats = [
+                    { label: 'Siswa Aktif', value: 500 },
+                    { label: 'Alumni', value: 1200 },
+                    { label: 'Prestasi', value: 150 },
+                    { label: 'Guru Profesional', value: 60 },
+                ];
+
+                const values = [
+                    { icon: 'book-open', title: 'Tahfidz Al-Qur\'an', desc: 'Target hafalan minimal 3 Juz bagi lulusan dengan metode yang menyenangkan.' },
+                    { icon: 'laptop', title: 'Digital Class', desc: 'Pembelajaran berbasis IT coding, dan robotik sejak dini.' },
+                    { icon: 'heart', title: 'Adab & Akhlak', desc: 'Penanaman karakter kemandirian dan kedisiplinan berdasarkan sunnah.' },
+                ];
+
+                const programs = [
+                    { icon: 'scroll', title: 'Tahfidz Terpadu', desc: 'Menggabungkan kurikulum nasional dan hafalan Al-Qur\'an.', features: ['Kelas Khusus', 'Murojaah Digital', 'Ujian Sabenan'] },
+                    { icon: 'code', title: 'Coding & Robotik', desc: 'Mengasah logika berpikir dan kreativitas teknologi.', features: ['Scratch for Kids', 'Arduino Basic', 'AI Introduction'] },
+                    { icon: 'languages', title: 'Arabic Club', desc: 'Membiasakan percakapan bahasa Arab sehari-hari (Muhadatsah).', features: ['Muhadatsah Harian', 'Vocabulary Master', 'Nahwu Shorof Dasar'] },
+                    { icon: 'globe', title: 'English Club', desc: 'Lingkungan belajar bahasa Inggris aktif dan komunikatif.', features: ['Speaking Class', 'English Camp', 'Native Speaker'] },
+                    { icon: 'sprout', title: 'Berkebun IoT', desc: 'Smart farming menggunakan teknologi internet of things.', features: ['Otomatisasi Siram', 'Sensor Tanah', 'Hydroponics'] },
+                    { icon: 'flask-conical', title: 'Sains & STEM', desc: 'Eksperimen sains untuk menumbuhkan rasa ingin tahu.', features: ['Laboratorium', 'Science Fair', 'Eco-School'] },
+                    { icon: 'users', title: 'Leadership', desc: 'Latihan kepemimpinan melalui organisasi siswa.', features: ['OSIS', 'Pramuka', 'Outbound'] },
+                    { icon: 'sun', title: 'Extracurricular', desc: 'Pengembangan bakat dan minat non-akademik.', features: ['Panahan', 'Renang', 'Hadroh'] },
+                ];
+
+                const facilities = [
+                    { name: 'Smart Classroom', icon: 'monitor', img: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=600' },
+                    { name: 'Laboratorium Komputer', icon: 'cpu', img: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=600' },
+                    { name: 'Masjid Sekolah', icon: 'mosque', img: 'https://images.unsplash.com/photo-1564121211835-e88c852648ab?auto=format&fit=crop&q=80&w=600' },
+                    { name: 'Perpustakaan Digital', icon: 'library', img: 'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&q=80&w=600' },
+                    { name: 'Lapangan Olahraga', icon: 'trophy', img: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=600' },
+                ];
+
+                const gallery = [
+                    { src: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=400', span: 'col-span-2 row-span-2' },
+                    { src: 'https://images.unsplash.com/photo-1594608661623-aa0bd3a69799?auto=format&fit=crop&q=80&w=400', span: 'col-span-1 row-span-1' },
+                    { src: 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&q=80&w=400', span: 'col-span-1 row-span-1' },
+                    { src: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=400', span: 'col-span-1 row-span-2' },
+                    { src: 'https://images.unsplash.com/photo-1609220136736-443140cffec6?auto=format&fit=crop&q=80&w=400', span: 'col-span-1 row-span-1' },
+                ];
+
+                // Methods
+                const toggleTheme = () => {
+                    isDark.value = !isDark.value;
+                    if (isDark.value) {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('theme', 'light');
+                    }
+                };
+
+                const toggleAudio = () => {
+                    if (!ytPlayer) return;
+
+                    if (isPlaying.value) {
+                        ytPlayer.pauseVideo();
+                        isPlaying.value = false;
+                    } else {
+                        // Force unMute and max volume
+                        ytPlayer.unMute();
+                        ytPlayer.setVolume(100);
+                        ytPlayer.playVideo();
+                        isPlaying.value = true;
+                    }
+                };
+
+                const enterSite = () => {
+                    const bismillahAudio = document.getElementById('bismillahPlayer');
+                    
+                    if (bismillahAudio) {
+                        bismillahAudio.volume = 1.0;
+                        bismillahAudio.play().catch(e => {
+                            console.log("Bismillah audio error or blocked, continuing anyway...", e);
+                        });
+                    }
+
+                    // Hide splash screen
+                    showSplash.value = false;
+                    
+                    // Start YouTube Backsound
+                    // FIX: Force unMute, Volume 100, then Play
+                    if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                        ytPlayer.unMute();
+                        ytPlayer.setVolume(100);
+                        ytPlayer.playVideo();
+                        isPlaying.value = true;
+                    }
+                };
+
+                const handleScroll = () => {
+                    scrolled.value = window.scrollY > 50;
+                    scrollPercent.value = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+                };
+
+                const submitForm = () => {
+                    isSubmitting.value = true;
+                    setTimeout(() => {
+                        isSubmitting.value = false;
+                        showToast.value = true;
+                        form.value = { name: '', nisn: '', gender: 'L', origin: '', phone: '' };
+                        setTimeout(() => showToast.value = false, 3000);
+                    }, 1500);
+                };
+
+                // Three.js Setup
+                const initThreeJS = () => {
+                    const container = document.getElementById('canvas-container');
+                    if(!container) return;
+
+                    const scene = new THREE.Scene();
+                    scene.fog = new THREE.FogExp2(0xffffff, 0.002);
+                    
+                    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                    
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.setPixelRatio(window.devicePixelRatio);
+                    container.appendChild(renderer.domElement);
+
+                    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                    scene.add(ambientLight);
+
+                    const dirLight = new THREE.DirectionalLight(0x10b981, 0.8);
+                    dirLight.position.set(10, 20, 10);
+                    scene.add(dirLight);
+
+                    const blueLight = new THREE.PointLight(0x0ea5e9, 1, 50);
+                    blueLight.position.set(-10, 10, -10);
+                    scene.add(blueLight);
+
+                    const group = new THREE.Group();
+                    scene.add(group);
+
+                    const material = new THREE.MeshStandardMaterial({ 
+                        color: 0xe2e8f0, 
+                        roughness: 0.2, 
+                        metalness: 0.1,
+                        transparent: true,
+                        opacity: 0.9
+                    });
+                    
+                    const darkMaterial = new THREE.MeshStandardMaterial({
+                        color: 0x1e293b,
+                        roughness: 0.2,
+                        metalness: 0.8
+                    });
+
+                    const createBlock = (x, y, z, w, h, d, mat) => {
+                        const geo = new THREE.BoxGeometry(w, h, d);
+                        const mesh = new THREE.Mesh(geo, mat);
+                        mesh.position.set(x, y, z);
+                        group.add(mesh);
+                    };
+
+                    createBlock(0, 0, 0, 4, 6, 4, material);
+                    
+                    const domeGeo = new THREE.IcosahedronGeometry(2, 0);
+                    const dome = new THREE.Mesh(domeGeo, material);
+                    dome.position.set(0, 5, 0);
+                    group.add(dome);
+
+                    createBlock(4, 2, 2, 0.8, 8, 0.8, darkMaterial);
+                    createBlock(-4, 2, -2, 0.8, 6, 0.8, darkMaterial);
+
+                    for(let i=0; i<20; i++) {
+                        const size = Math.random() * 0.5 + 0.2;
+                        const geo = new THREE.BoxGeometry(size, size, size);
+                        const mesh = new THREE.Mesh(geo, Math.random() > 0.5 ? material : darkMaterial);
+                        mesh.position.set(
+                            (Math.random() - 0.5) * 20,
+                            (Math.random() - 0.5) * 10,
+                            (Math.random() - 0.5) * 20
+                        );
+                        mesh.userData = {
+                            speedY: Math.random() * 0.02,
+                            speedRot: Math.random() * 0.02
+                        };
+                        group.add(mesh);
+                    }
+
+                    camera.position.z = 15;
+                    camera.position.y = 5;
+
+                    let mouseX = 0;
+                    let mouseY = 0;
+                    
+                    document.addEventListener('mousemove', (event) => {
+                        mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                        mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+                    });
+
+                    const animate = () => {
+                        requestAnimationFrame(animate);
+
+                        group.rotation.y += 0.002;
+                        group.rotation.x += (mouseY * 0.05 - group.rotation.x) * 0.05;
+                        group.rotation.z += (mouseX * 0.05 - group.rotation.z) * 0.05;
+
+                        group.children.forEach(child => {
+                            if(child.userData.speedY) {
+                                child.rotation.x += child.userData.speedRot;
+                                child.rotation.y += child.userData.speedRot;
+                                child.position.y += Math.sin(Date.now() * 0.001) * 0.01;
+                            }
+                        });
+
+                        if(isDark.value) {
+                            scene.fog.color.setHex(0x0f172a);
+                            renderer.setClearColor(0x000000, 0);
+                        } else {
+                            scene.fog.color.setHex(0xf8fafc);
+                            renderer.setClearColor(0xffffff, 0);
+                        }
+
+                        renderer.render(scene, camera);
+                    };
+
+                    animate();
+
+                    window.addEventListener('resize', () => {
+                        camera.aspect = window.innerWidth / window.innerHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(window.innerWidth, window.innerHeight);
+                    });
+                };
+
+                onMounted(() => {
+                    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                        isDark.value = true;
+                        document.documentElement.classList.add('dark');
+                    }
+
+                    lucide.createIcons();
+
+                    setTimeout(() => {
+                        loading.value = false;
+                        nextTick(() => {
+                            initThreeJS();
+                            
+                            gsap.registerPlugin(ScrollTrigger);
+
+                            gsap.from(".reveal-text", {
+                                duration: 1.2,
+                                y: 50,
+                                opacity: 0,
+                                ease: "power3.out",
+                                delay: 0.2
+                            });
+
+                            gsap.utils.toArray('.reveal-on-scroll').forEach(element => {
+                                gsap.from(element, {
+                                    scrollTrigger: {
+                                        trigger: element,
+                                        start: "top 85%",
+                                        toggleActions: "play none none reverse"
+                                    },
+                                    duration: 1,
+                                    y: 50,
+                                    opacity: 0,
+                                    ease: "power3.out"
+                                });
+                            });
+
+                            const counters = document.querySelectorAll('.counter-anim');
+                            counters.forEach(counter => {
+                                const target = +counter.getAttribute('data-target');
+                                ScrollTrigger.create({
+                                    trigger: counter,
+                                    start: "top 90%",
+                                    once: true,
+                                    onEnter: () => {
+                                        gsap.to(counter, {
+                                            innerHTML: target,
+                                            duration: 2,
+                                            snap: { innerHTML: 1 },
+                                            ease: "power2.out"
+                                        });
+                                    }
+                                });
+                            });
+                        });
+                    }, 2000);
+
+                    window.addEventListener('scroll', handleScroll);
+                });
+
+                return {
+                    loading,
+                    showSplash,
+                    mobileMenuOpen,
+                    isDark,
+                    scrolled,
+                    scrollPercent,
+                    isPlaying,
+                    showToast,
+                    isSubmitting,
+                    form,
+                    menuItems,
+                    stats,
+                    values,
+                    programs,
+                    facilities,
+                    gallery,
+                    toggleTheme,
+                    toggleAudio,
+                    enterSite,
+                    submitForm
+                };
+            }
+        }).mount('#app');
+
+        // YouTube API Global Function
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('youtube-player', {
+                height: '1',
+                width: '1',
+                videoId: 'NuRQpLrUv4I', // ID Video: NuRQpLrUv4I
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'NuRQpLrUv4I', // Looping same video
+                    'mute': 0 // 0 = unmuted (requires interaction first)
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // FIX: Force max volume immediately when ready
+            event.target.setVolume(100);
+            event.target.unMute();
+        }
+
+        function onPlayerStateChange(event) {
+            // If video ends, replay it (safety net for loop)
+            if (event.data === YT.PlayerState.ENDED) {
+                event.target.playVideo();
+            }
+        }
+    </script>
+</body>
+</html>
